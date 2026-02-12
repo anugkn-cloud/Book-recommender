@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:barackobama.medium.com)",
+      "WebFetch(domain:bookriot.com)",
+      "WebFetch(domain:theliterarylifestyle.com)",
+      "WebFetch(domain:www.mostrecommendedbooks.com)",
+      "WebFetch(domain:www.goodreads.com)"
+    ]
+  }
+}

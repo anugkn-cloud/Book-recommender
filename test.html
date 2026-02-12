@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Recommender - Test Suite</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+
+        h1 {
+            color: #4ec9b0;
+            border-bottom: 2px solid #4ec9b0;
+            padding-bottom: 10px;
+        }
+
+        .test-suite {
+            margin: 20px 0;
+            background: #252526;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4ec9b0;
+        }
+
+        .test-case {
+            margin: 15px 0;
+            padding: 12px;
+            background: #1e1e1e;
+            border-radius: 4px;
+            border-left: 3px solid #666;
+        }
+
+        .test-case.pass {
+            border-left-color: #4ec9b0;
+            background: #1a2f2a;
+        }
+
+        .test-case.fail {
+            border-left-color: #f48771;
+            background: #2f1a1a;
+        }
+
+        .test-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .test-name.pass::before {
+            content: "✓ ";
+            color: #4ec9b0;
+        }
+
+        .test-name.fail::before {
+            content: "✗ ";
+            color: #f48771;
+        }
+
+        .test-result {
+            font-size: 0.9em;
+            color: #808080;
+            margin-top: 5px;
+        }
+
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: #252526;
+            border-radius: 8px;
+            font-size: 1.1em;
+        }
+
+        .summary .pass-count {
+            color: #4ec9b0;
+        }
+
+        .summary .fail-count {
+            color: #f48771;
+        }
+
+        .error-message {
+            color: #f48771;
+            margin-top: 8px;
+            padding: 8px;
+            background: #1a0000;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Book Recommender Test Suite</h1>
+    <div id="test-results"></div>
+    <div id="summary" class="summary"></div>
+
+    <!-- Load the main app file -->
+    <script src="app.js"></script>
+
+    <!-- Test Suite -->
+    <script>
+        // Simple testing framework
+        class TestRunner {
+            constructor() {
+                this.tests = [];
+                this.passed = 0;
+                this.failed = 0;
+            }
+
+            // Helper function to check if values are equal
+            assertEqual(actual, expected, message) {
+                if (JSON.stringify(actual) === JSON.stringify(expected)) {
+                    return { pass: true, message };
+                } else {
+                    return {
+                        pass: false,
+                        message,
+                        error: `Expected: ${JSON.stringify(expected)}\nActual: ${JSON.stringify(actual)}`
+                    };
+                }
+            }
+
+            // Helper to check if value is truthy
+            assertTrue(value, message) {
+                if (value) {
+                    return { pass: true, message };
+                } else {
+                    return {
+                        pass: false,
+                        message,
+                        error: `Expected truthy value, got: ${value}`
+                    };
+                }
+            }
+
+            // Helper to check if array includes value
+            assertIncludes(array, value, message) {
+                if (array.includes(value)) {
+                    return { pass: true, message };
+                } else {
+                    return {
+                        pass: false,
+                        message,
+                        error: `Array does not include: ${value}`
+                    };
+                }
+            }
+
+            // Add a test
+            test(name, testFunction) {
+                this.tests.push({ name, testFunction });
+            }
+
+            // Run all tests
+            run() {
+                const resultsDiv = document.getElementById('test-results');
+                resultsDiv.innerHTML = '';
+
+                this.tests.forEach(({ name, testFunction }) => {
+                    const suiteDiv = document.createElement('div');
+                    suiteDiv.className = 'test-suite';
+
+                    const suiteName = document.createElement('h2');
+                    suiteName.textContent = name;
+                    suiteDiv.appendChild(suiteName);
+
+                    try {
+                        const results = testFunction(this);
+                        results.forEach(result => {
+                            const testDiv = document.createElement('div');
+                            testDiv.className = `test-case ${result.pass ? 'pass' : 'fail'}`;
+
+                            const testName = document.createElement('div');
+                            testName.className = `test-name ${result.pass ? 'pass' : 'fail'}`;
+                            testName.textContent = result.message;
+                            testDiv.appendChild(testName);
+
+                            if (!result.pass && result.error) {
+                                const errorDiv = document.createElement('div');
+                                errorDiv.className = 'error-message';
+                                errorDiv.textContent = result.error;
+                                testDiv.appendChild(errorDiv);
+                            }
+
+                            suiteDiv.appendChild(testDiv);
+
+                            if (result.pass) {
+                                this.passed++;
+                            } else {
+                                this.failed++;
+                            }
+                        });
+                    } catch (error) {
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'test-case fail';
+                        errorDiv.innerHTML = `<div class="test-name fail">Test suite crashed</div>
+                            <div class="error-message">${error.message}</div>`;
+                        suiteDiv.appendChild(errorDiv);
+                        this.failed++;
+                    }
+
+                    resultsDiv.appendChild(suiteDiv);
+                });
+
+                // Show summary
+                const summaryDiv = document.getElementById('summary');
+                const total = this.passed + this.failed;
+                const passRate = ((this.passed / total) * 100).toFixed(1);
+
+                summaryDiv.innerHTML = `
+                    <strong>Test Summary</strong><br>
+                    Total: ${total} tests<br>
+                    <span class="pass-count">Passed: ${this.passed}</span><br>
+                    <span class="fail-count">Failed: ${this.failed}</span><br>
+                    Pass Rate: ${passRate}%
+                `;
+            }
+        }
+
+        // Create test runner instance
+        const runner = new TestRunner();
+
+        // TEST SUITE 1: Data Validation
+        runner.test('Data Validation Tests', (t) => {
+            const results = [];
+
+            // Test 1: Check total number of books
+            results.push(
+                t.assertEqual(books.length, 20, 'Should have exactly 20 books')
+            );
+
+            // Test 2: Count fiction books
+            const fictionBooks = books.filter(book => book.category === 'fiction');
+            results.push(
+                t.assertEqual(fictionBooks.length, 9, 'Should have 9 fiction books')
+            );
+
+            // Test 3: Count non-fiction books
+            const nonFictionBooks = books.filter(book => book.category === 'non-fiction');
+            results.push(
+                t.assertEqual(nonFictionBooks.length, 9, 'Should have 9 non-fiction books')
+            );
+
+            // Test 4: Count work-related books
+            const workBooks = books.filter(book => book.category === 'work');
+            results.push(
+                t.assertEqual(workBooks.length, 2, 'Should have 2 work-related books')
+            );
+
+            // Test 5: All books have required properties
+            const allBooksValid = books.every(book =>
+                book.title && book.author && book.category && book.year && book.description
+            );
+            results.push(
+                t.assertTrue(allBooksValid, 'All books should have title, author, category, year, and description')
+            );
+
+            return results;
+        });
+
+        // TEST SUITE 2: Function Tests
+        runner.test('Function Tests', (t) => {
+            const results = [];
+
+            // Test 1: createBookCard returns HTML string
+            const sampleBook = books[0];
+            const cardHTML = createBookCard(sampleBook);
+            results.push(
+                t.assertTrue(typeof cardHTML === 'string', 'createBookCard should return a string')
+            );
+
+            // Test 2: createBookCard includes book title
+            results.push(
+                t.assertTrue(
+                    cardHTML.includes(sampleBook.title),
+                    'Card HTML should include book title'
+                )
+            );
+
+            // Test 3: createBookCard includes book author
+            results.push(
+                t.assertTrue(
+                    cardHTML.includes(sampleBook.author),
+                    'Card HTML should include book author'
+                )
+            );
+
+            // Test 4: Search function finds exact matches
+            const searchResults = searchBooks('Obama');
+            results.push(
+                t.assertTrue(
+                    searchResults.length > 0,
+                    'Search should find books with "Obama" in title or author'
+                )
+            );
+
+            // Test 5: Search function is case-insensitive
+            const lowercaseResults = searchBooks('obama');
+            results.push(
+                t.assertEqual(
+                    searchResults.length,
+                    lowercaseResults.length,
+                    'Search should be case-insensitive'
+                )
+            );
+
+            return results;
+        });
+
+        // TEST SUITE 3: Content Verification
+        runner.test('Content Verification Tests', (t) => {
+            const results = [];
+
+            // Test 1: Verify Obama recommendations are included
+            const bookTitles = books.map(book => book.title);
+            results.push(
+                t.assertIncludes(
+                    bookTitles,
+                    'Between the World and Me',
+                    'Should include "Between the World and Me" (Obama recommendation)'
+                )
+            );
+
+            // Test 2: Verify product management books are included
+            const workTitles = books.filter(b => b.category === 'work').map(b => b.title);
+            results.push(
+                t.assertIncludes(
+                    workTitles,
+                    'Empowered',
+                    'Should include "Empowered" for product managers'
+                )
+            );
+
+            // Test 3: Check for recent releases
+            const recentBooks = books.filter(b => parseInt(b.year) >= 2024);
+            results.push(
+                t.assertTrue(
+                    recentBooks.length > 0,
+                    'Should include books from 2024 or later'
+                )
+            );
+
+            // Test 4: Verify all descriptions are meaningful (>50 characters)
+            const allDescriptionsValid = books.every(book => book.description.length > 50);
+            results.push(
+                t.assertTrue(
+                    allDescriptionsValid,
+                    'All book descriptions should be detailed (>50 characters)'
+                )
+            );
+
+            // Test 5: Check category diversity
+            const categories = [...new Set(books.map(b => b.category))];
+            results.push(
+                t.assertEqual(
+                    categories.length,
+                    3,
+                    'Should have exactly 3 categories (fiction, non-fiction, work)'
+                )
+            );
+
+            return results;
+        });
+
+        // TEST SUITE 4: Search Functionality
+        runner.test('Search Functionality Tests', (t) => {
+            const results = [];
+
+            // Test 1: Empty search returns no results
+            const emptyResults = searchBooks('zzzzqqqqwwww');
+            results.push(
+                t.assertEqual(emptyResults.length, 0, 'Non-existent search should return empty array')
+            );
+
+            // Test 2: Search by author name
+            const authorResults = searchBooks('Marty Cagan');
+            results.push(
+                t.assertTrue(
+                    authorResults.length > 0 && authorResults[0].author === 'Marty Cagan',
+                    'Should find books by author name'
+                )
+            );
+
+            // Test 3: Partial search works
+            const partialResults = searchBooks('Power');
+            results.push(
+                t.assertTrue(
+                    partialResults.length > 0,
+                    'Partial search term should find matches'
+                )
+            );
+
+            // Test 4: Search returns correct book object
+            const specificSearch = searchBooks('Educated');
+            results.push(
+                t.assertTrue(
+                    specificSearch.length === 1 && specificSearch[0].author === 'Tara Westover',
+                    'Should return correct book object for "Educated"'
+                )
+            );
+
+            return results;
+        });
+
+        // Run all tests when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            runner.run();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mountain Reading Retreat - Your Personal Book Recommender</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="title">Mountain Reading Retreat</h1>
+            <p class="subtitle">Your Personalized Reading List</p>
+            <p class="description">
+                Intelligently curated from your Goodreads to-read shelf, Barack Obama's recommendations (2010-2025),
+                and research spanning 80 years of literary excellence. Built for a reader passionate about social justice,
+                economic critique, and transformative ideas.
+            </p>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search books by title or author..."
+                aria-label="Search books"
+            >
+            <button id="clearSearch" class="clear-btn">Clear</button>
+        </div>
+
+        <!-- Filter Buttons -->
+        <nav class="filters">
+            <button class="filter-btn active" data-category="all">
+                All Books (20)
+            </button>
+            <button class="filter-btn" data-category="fiction">
+                Fiction (9)
+            </button>
+            <button class="filter-btn" data-category="non-fiction">
+                Non-Fiction (9)
+            </button>
+            <button class="filter-btn" data-category="work">
+                Work & Leadership (2)
+            </button>
+        </nav>
+
+        <!-- Books Grid -->
+        <main class="books-grid" id="booksGrid">
+            <!-- Books will be dynamically inserted here by JavaScript -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Happy Reading! Built with care for your literary journey.</p>
+        </footer>
+    </div>
+
+    <!-- Link to JavaScript file -->
+    <script src="app.js"></script>
+</body>
+</html>
